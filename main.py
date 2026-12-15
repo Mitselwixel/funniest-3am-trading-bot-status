@@ -15,18 +15,15 @@ LINE = (
 
 
 def output_path():
-    """Prefer the grader's /output; fall back to a local folder for testing."""
-    try:
-        os.makedirs("/output", exist_ok=True)
-        probe = os.path.join("/output", ".write-probe")
-        with open(probe, "w", encoding="utf-8") as handle:
-            handle.write("ok")
-        os.remove(probe)
-        return os.path.join("/output", "entry.txt")
-    except OSError:
-        local = os.path.join(os.getcwd(), "output")
-        os.makedirs(local, exist_ok=True)
-        return os.path.join(local, "entry.txt")
+    """Write where the grader points us, else /output/entry.txt.
+
+    MAKEFUN_OUTPUT_DIR, when set, names the grader's output folder; the
+    entry itself is always entry.txt inside it. Without it the canonical
+    /output/entry.txt is used.
+    """
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, "entry.txt")
 
 
 def main():
